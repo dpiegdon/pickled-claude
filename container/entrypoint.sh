@@ -107,6 +107,16 @@ as_user() {
         TERM="${TERM:-xterm-256color}" "$@"
 }
 
+# ---- git identity ----------------------------------------------------------------------------------
+# A default: ~/.gitconfig starts empty in a new container, and a value set by hand in there
+# (git config --global) is left alone on a mere restart.
+git_default() {
+    [ -n "$2" ] || return 0
+    as_user git config --global --get "$1" > /dev/null || as_user git config --global "$1" "$2"
+}
+git_default user.name  "${GIT_USER_NAME:-}"
+git_default user.email "${GIT_USER_EMAIL:-}"
+
 # ---- tmux session with Claude Code -------------------------------------------------------------
 log "$(as_user start-claude-session)"
 

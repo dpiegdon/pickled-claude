@@ -146,6 +146,7 @@ Responses are JSON: `{"ok": true, "chars": 30, "lines": 1, "submitted": true}` o
 | `DISABLE_AUTOUPDATER` | empty | `1` pins the version baked into the image |
 | `UID`, `GID` | 30000 | in-container user, unique per instance (`init` picks the next id from 30000 that no host user or group and no other instance has); build args |
 | `AUTHORIZED_KEYS` | empty | one extra public key; several go into `./authorized_keys` |
+| `GIT_USER_NAME`, `GIT_USER_EMAIL` | empty | default git identity in the container (`git config --global user.name` / `user.email`) |
 | `INJECT_ENTER_DELAY` | 0.5 | seconds between paste and Enter |
 | `TZ` | UTC | container time zone |
 

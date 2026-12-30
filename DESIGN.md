@@ -163,6 +163,7 @@ Example: `curl -X PUT -H "Authorization: Bearer $TOKEN" --data-binary @prompt.tx
 | `SSH_PORT` / `INJECT_PORT` | 30000 / 31000 | host ports, next free ones per instance |
 | `BIND_ADDR` | 127.0.0.1 | set `0.0.0.0` to expose to the network |
 | `UID` / `GID` | 30000 / 30000 | in-container user, unique per instance, build args |
+| `GIT_USER_NAME` / `GIT_USER_EMAIL` | empty | default `git config --global user.name` / `user.email` of the in-container user |
 | `TZ` | UTC | |
 | `DISABLE_AUTOUPDATER` | empty | set `1` to pin the image's version |
 
