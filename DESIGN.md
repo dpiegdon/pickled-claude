@@ -187,6 +187,11 @@ PICKLED_CLAUDE_SRC=$REPO docker compose -f $REPO/compose.yaml \
 `${PICKLED_CLAUDE_SRC:-.}`, so it still points at the repository, and plain `docker compose`
 in the repository keeps working with the repository as its instance.
 
+If `$INSTANCE/compose.override.yaml` exists, the wrapper adds it as a second `-f`: the
+instance's own resource limits (`cpus`, `mem_limit`, `pids_limit`), mounts or ports, without
+touching the repository. The name is the one plain `docker compose` loads by itself, so the
+repository-as-instance case behaves the same; the file is gitignored there.
+
 What keeps instances apart: no fixed `name`/`container_name` in `compose.yaml`; the project name
 comes from the instance's `.env`; host ports are per instance and `init` picks free ones
 (nothing listening, not claimed by another instance's `.env`); the journald tag is the
@@ -250,6 +255,7 @@ pickled-claude/
   Dockerfile
   compose.yaml
   .env.example            -> <instance>/.env
+  compose.override.yaml.example   -> <instance>/compose.override.yaml (optional limits)
   pickled-claude          INSTANCE init|up|info|ssh|delete, else docker compose; ls
   README.md
   DESIGN.md
@@ -268,7 +274,7 @@ pickled-claude/
     claude-statusline.test.sh      what the status line shows, and that it never shows cost
 
 <instance>/               (any directory; the repository itself works too, all gitignored)
-  .env  authorized_keys  image/Dockerfile  workspace/
+  .env  authorized_keys  image/Dockerfile  workspace/  [compose.override.yaml]
   .volume_config/  .volume_sessions/  .volume_commandhistory/  .volume_ssh_hostkeys/
 ```
 

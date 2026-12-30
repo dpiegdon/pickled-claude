@@ -12,7 +12,7 @@
 #   pickled-claude ls                      list known instances
 #
 # INSTANCE is a directory, relative to where you are or absolute, holding .env, authorized_keys,
-# image/Dockerfile, workspace/ and .volume_*/. It has its own images too: <name>-base from this
+# image/Dockerfile, workspace/ and .volume_*/, optionally compose.override.yaml. It has its own images too: <name>-base from this
 # repository, <name>-claude from its image/Dockerfile on top. Nothing is shared with other
 # instances. The code stays in the repository this script lives in.
 set -euo pipefail
@@ -245,13 +245,17 @@ cmd_info() {
 # docker compose for this instance. In compose's interpolation the shell environment beats the
 # env file, so whatever the instance's .env sets is dropped from the environment first: nothing
 # exported in your shell leaks into an instance.
+#
+# <instance>/compose.override.yaml, if there is one, is merged over the repository's compose
+# file: the place for this instance's resource limits, extra mounts and the like.
 compose() {
-    local drop=() key
+    local drop=() key files=(-f "$REPO/compose.yaml")
+    [ ! -f "$INSTANCE/compose.override.yaml" ] || files+=(-f "$INSTANCE/compose.override.yaml")
     while IFS= read -r key; do drop+=(-u "$key"); done \
         < <(sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)=.*/\1/p' "$INSTANCE/.env")
     env "${drop[@]}" PICKLED_CLAUDE_SRC="$REPO" COMPOSE_PROJECT_NAME="$(project_name "$INSTANCE")" \
         docker compose \
-        -f "$REPO/compose.yaml" --project-directory "$INSTANCE" --env-file "$INSTANCE/.env" \
+        "${files[@]}" --project-directory "$INSTANCE" --env-file "$INSTANCE/.env" \
         -p "$(project_name "$INSTANCE")" "$@"
 }
 

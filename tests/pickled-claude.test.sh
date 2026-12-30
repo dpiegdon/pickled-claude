@@ -151,6 +151,14 @@ check "variables of the .env do not leak in from the shell" grep -qxF "env GID=u
 run "$T" "$A" logs -f
 check "an absolute instance path works, other commands go to compose" \
     grep -qF -- "--project-directory $A --env-file $A/.env -p pickled-claude-proja logs -f" "$T/log"
+check "no compose.override.yaml, no second compose file" \
+    grep -qF -- "-f $REPO/compose.yaml --project-directory" "$T/log"
+printf 'services:\n  claude:\n    mem_limit: 4g\n' > "$A/compose.override.yaml"
+: > "$T/log"
+run "$T/work" projA ps
+check "the instance's compose.override.yaml is merged in" \
+    grep -qF -- "-f $REPO/compose.yaml -f $A/compose.override.yaml --project-directory $A" "$T/log"
+rm "$A/compose.override.yaml"
 run "$T/work" projA info
 check "info: SSH port mapping" grep -q 'SSH   127.0.0.1:30000 -> 22 .*ssh -p 30000 claude@127.0.0.1' "$T/out"
 check "info: HTTP port mapping" grep -q 'HTTP  127.0.0.1:31000 -> 8080 .*http://127.0.0.1:31000/' "$T/out"

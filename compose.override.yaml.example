@@ -1,0 +1,7 @@
+# Resource limits for one instance. Copy to <instance>/compose.override.yaml and adjust; the
+# wrapper merges it over the repository's compose.yaml. Apply with "pickled-claude INSTANCE up".
+services:
+  claude:
+    cpus: 11
+    mem_limit: 20g
+    pids_limit: 32768

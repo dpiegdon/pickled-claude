@@ -237,6 +237,30 @@ at that moment, and only for this instance: the others keep running what they we
 until they are rebuilt themselves. (Docker's build cache is shared by all builds on the host;
 it only skips steps that are identical, so it does not tie the instances together.)
 
+## Resource limits and other compose overrides
+
+An instance can carry a `compose.override.yaml` next to its `.env`. If it exists, the wrapper
+merges it over the repository's `compose.yaml` (`docker compose -f compose.yaml -f
+INSTANCE/compose.override.yaml`), so limits stay with the instance and the repository stays
+untouched. `compose.override.yaml.example` is a starting point:
+
+```sh
+cp compose.override.yaml.example INSTANCE/compose.override.yaml   # then edit the numbers
+pickled-claude INSTANCE up                                        # recreates the container with them
+```
+
+```yaml
+services:
+  claude:
+    cpus: 11
+    mem_limit: 20g
+    pids_limit: 32768
+```
+
+`pickled-claude INSTANCE config` shows the merged result, `docker stats` the limits in effect. Anything compose can merge works there: extra volumes, ports, environment. Relative
+paths resolve against the instance directory. With the repository as the instance, plain
+`docker compose` picks the file up by itself; it is gitignored.
+
 ## Updating Claude Code
 
 Claude Code auto-updates itself inside the container (into the container layer). A rebuild
@@ -292,7 +316,7 @@ into the instance's image. Set `DISABLE_AUTOUPDATER=1` if you want the image to 
 ## Layout
 
 ```
-Dockerfile, compose.yaml, .env.example
+Dockerfile, compose.yaml, .env.example, compose.override.yaml.example
 pickled-claude           INSTANCE init|up|info|ssh|delete, else docker compose; ls
 container/
   entrypoint.sh          sshd + tmux session + HTTP injector, writes /etc/claude-container.conf
@@ -302,6 +326,6 @@ container/
 tests/                   shell tests: ./tests/*.test.sh
 
 instance directory (the repository itself, or anywhere else):
-  .env  authorized_keys  image/Dockerfile  workspace/
+  .env  authorized_keys  image/Dockerfile  workspace/  [compose.override.yaml]
   .volume_config/  .volume_sessions/  .volume_commandhistory/  .volume_ssh_hostkeys/
 ```
